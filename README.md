@@ -27,7 +27,7 @@ it's on again.
 ## Cars
 
 Gen5W head units on Telechips TCC803x (`mod.json` `"system"`), with HMG-API 1.0.0 or
-newer. HMG-API's [Supported cars](https://github.com/Open-HMG/HMG-API/wiki/Supported-cars)
+newer (1.0.x); 1.1.0-beta.1, the 2.0 beta, with HMG-API 2.0.0-beta.1 or newer. HMG-API's [Supported cars](https://github.com/Open-HMG/HMG-API/wiki/Supported-cars)
 lists the cars.
 
 ## Installing
@@ -69,9 +69,8 @@ A tag `v<version>`, the same as `adb/mod.json`'s `"version"`, runs `release.yml`
 builds and tests the mod, signs it with the author key (the `release` environment's
 `MOD_KEY`, the key installed cars have) and makes a **draft** release with the package
 and its NEMESIS package. A maintainer publishes it, then adds it to HMG-API's catalogue
-by pull request with the `tools/catalog.py add` command the run prints.
-
-No releases until HMG-API 1.0.3.
+by pull request with the `tools/catalog.py add` command the run prints (a pre-release:
+`--prerelease`, into `catalog/prerelease/`).
 
 ## Licence
 
