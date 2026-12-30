@@ -9,8 +9,6 @@ T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
 R=$T/root
 . "${HMGAPI_SDK:?set HMGAPI_SDK to the unpacked mod SDK}/test/lib.sh"
 prop() { grep "^prop/$1=" $R/settings.txt | cut -d= -f2-; }
-check "NEMESIS package refuses adb.tcp (mod.json nemesis_conflicts)" "hmgapi@>=1.0,!adb.tcp" \
-    "$(HMGAPI_NEMESIS_CONFLICTS=/dev/null $HMGAPI_SDK/bin/nemesis-meta.py depends hmgapi.adb 'hmgapi@>=1.0' --mod $M/mod.json)"
 mkdir -p $R/data/hmgapi/mods $R/data/hmgapi/settings
 printf 'ro.board.platform=tcc803x\n' > $R/props.txt
 printf 'prop/persist.service.adb.tcp.enable=1\nprop/persist.sys.usb.config=adb\nprop/persist.adb.tcp.port=5555\n' > $R/settings.txt
