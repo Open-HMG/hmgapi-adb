@@ -126,9 +126,8 @@ jobs:
           echo "$out"
           Z=$(echo "$out" | tail -1)   # its last line: the zip
           test "$(basename "$Z")" = "$MOD-$VERSION.zip" || { echo "wanted $MOD-$VERSION.zip, got $Z"; exit 1; }
-          sh "$HMGAPI_SDK/bin/mknemesismod.sh" "$Z"
           mkdir -p out/assets
-          cp "$Z" out/dist/*-nemesis*.zip out/assets/
+          cp "$Z" out/assets/
           (cd out/assets && sha256sum *.zip > SHA256SUMS)
 
       - name: Draft release
@@ -149,16 +148,15 @@ jobs:
         run: |
           url="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME/$MOD-$VERSION.zip"
           cmd="tools/catalog.py add $MOD-$VERSION.zip --download $url --repo https://github.com/$GITHUB_REPOSITORY"
-          case "$VERSION" in *-*)   # the catalogue lists finals only; a HMG-API pre-release can pin this one
-            cmd="$MOD $VERSION $url $(sed -n "s/  $MOD-$VERSION.zip\$//p" out/assets/SHA256SUMS)"
-            echo "A pre-release isn't for the catalogue (finals only). For a HMG-API pre-release that bundles it, the tools/release-mods.txt line:"
-            echo "  $cmd"
-            { echo "### Pre-release"; echo; echo "Not for the catalogue (finals only). A HMG-API pre-release that bundles it pins it in tools/release-mods.txt:"; echo; echo '```'; echo "$cmd"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
-            exit 0 ;;
+          needs=""
+          case "$VERSION" in *-*)   # a pre-release goes in catalog/prerelease/, not among the finals
+            cmd="$cmd --prerelease"
+            needs="A pre-release goes in catalog/prerelease/: it needs a HMG-API whose tools/catalog.py has --prerelease (Open-HMG/HMG-API#701)." ;;
           esac
           echo "Once the release is published, a maintainer opens the HMG-API pull request (in HMG-API, with the zip downloaded there):"
           echo "  $cmd"
-          { echo "### Catalogue"; echo; echo "After publishing, in HMG-API (zip downloaded from the release):"; echo; echo '```'; echo "$cmd"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          [ -z "$needs" ] || echo "$needs"
+          { echo "### Catalogue"; echo; echo "After publishing, in HMG-API (zip downloaded from the release):"; echo; echo '```'; echo "$cmd"; echo '```'; echo "$needs"; } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Forget the key
         if: always()
